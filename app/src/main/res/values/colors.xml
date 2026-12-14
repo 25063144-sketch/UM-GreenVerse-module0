@@ -2,4 +2,9 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="greenverse_green">#2E7D32</color>
+    <color name="greenverse_green_dark">#1B5E20</color>
+    <color name="greenverse_surface">#F5F9F5</color>
+    <color name="greenverse_text_secondary">#5F6B60</color>
+    <color name="greenverse_warning">#B45309</color>
 </resources>
