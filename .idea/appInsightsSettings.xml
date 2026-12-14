@@ -9,9 +9,9 @@
               <option name="connection">
                 <ConnectionSetting>
                   <option name="appId" value="com.um.greenverse" />
-                  <option name="mobileSdkAppId" value="1:1091190148683:android:578784bc358af3e9b287ce" />
-                  <option name="projectId" value="um-greenverse" />
-                  <option name="projectNumber" value="1091190148683" />
+                  <option name="mobileSdkAppId" value="1:23441173348:android:d02b42082dd173989b6871" />
+                  <option name="projectId" value="um-greenverse-2007" />
+                  <option name="projectNumber" value="23441173348" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "1091190148683",
-    "project_id": "um-greenverse",
-    "storage_bucket": "um-greenverse.firebasestorage.app"
+    "project_number": "23441173348",
+    "project_id": "um-greenverse-2007",
+    "storage_bucket": "um-greenverse-2007.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1091190148683:android:578784bc358af3e9b287ce",
+        "mobilesdk_app_id": "1:23441173348:android:d02b42082dd173989b6871",
         "android_client_info": {
           "package_name": "com.um.greenverse"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyA4o0lfyjNQf6C32JuTp3GkoP_IPoBYnR8"
+          "current_key": "AIzaSyBBy-BmL9mjAhhfk4D9XcNVxPq1ArYbMl4"
         }
       ],
       "services": {
