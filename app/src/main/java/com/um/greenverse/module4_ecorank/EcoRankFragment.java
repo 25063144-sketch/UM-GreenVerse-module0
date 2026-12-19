@@ -40,6 +40,9 @@ public class EcoRankFragment extends Fragment {
     private ProgressBar progressLevel;
     private LinearLayout leaderboardContainer, pointLogsContainer;
 
+    private ListenerRegistration userListener;
+    private ListenerRegistration pointLogsListener;
+
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
     private static final String ARG_PARAM1 = "param1";
@@ -80,10 +83,144 @@ public class EcoRankFragment extends Fragment {
         }
     }
 
+   @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_eco_rank, container, false);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_eco_rank, container, false);
+
+        tvTotalPoints = view.findViewById(R.id.tv_total_points);
+        tvLevelBadge = view.findViewById(R.id.tv_level_badge);
+        tvMotivationalMsg = view.findViewById(R.id.tv_motivational_msg);
+        tvMyRank = view.findViewById(R.id.tv_my_rank);
+        tvProgressLabel = view.findViewById(R.id.tv_progress_label);
+        tvActivityCount = view.findViewById(R.id.tv_activity_count);
+        progressLevel = view.findViewById(R.id.progress_level);
+        leaderboardContainer = view.findViewById(R.id.leaderboard_container);
+        pointLogsContainer = view.findViewById(R.id.point_logs_container);
+
+        loadMyDashboard();
+        loadPointLogs();
+
+        return view;
+    }
+
+    /** FR 4.1 & FR 4.3: Listen to current user's ecoPoints in real time. */
+    private void loadMyDashboard() {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) {
+            tvTotalPoints.setText("0 EcoPoints");
+            tvMotivationalMsg.setText("Please log in to track your EcoPoints.");
+            return;
+        }
+
+        userListener = db.collection("users").document(user.getUid())
+                .addSnapshotListener((snapshot, error) -> {
+                    if (!isAdded() || snapshot == null || !snapshot.exists()) return;
+
+                    Long stored = snapshot.getLong("ecoPoints");
+                    long points = stored == null ? 0L : stored;
+                    tvTotalPoints.setText(points + " EcoPoints");
+
+                    updateLevelAndMotivation(points);
+                });
+    }
+
+    /** FR 4.1 & FR 4.3: Load users/{uid}/point_logs and count completed actions. */
+    private void loadPointLogs() {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) return;
+
+        pointLogsListener = db.collection("users").document(user.getUid())
+                .collection("point_logs")
+                .orderBy("timestamp", Query.Direction.DESCENDING)
+                .limit(20)
+                .addSnapshotListener((snapshots, error) -> {
+                    if (!isAdded() || snapshots == null) return;
+
+                    pointLogsContainer.removeAllViews();
+                    int totalActivities = snapshots.size();
+                    tvActivityCount.setText("Completed Eco-Actions: " + totalActivities);
+
+                    if (snapshots.isEmpty()) {
+                        TextView empty = new TextView(requireContext());
+                        empty.setText("No EcoPoints history yet. Complete an eco-action to earn points!");
+                        empty.setTextColor(Color.parseColor("#616161"));
+                        empty.setPadding(16, 16, 16, 16);
+                        pointLogsContainer.addView(empty);
+                        return;
+                    }
+
+                    SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault());
+
+                    for (DocumentSnapshot doc : snapshots.getDocuments()) {
+                        String module = doc.getString("module");
+                        String actionTitle = doc.getString("actionTitle");
+                        Long pts = doc.getLong("points");
+                        Timestamp ts = doc.getTimestamp("timestamp");
+
+                        if (module == null) module = "EcoAction";
+                        if (actionTitle == null) actionTitle = "Sustainability Activity";
+                        long pointVal = pts == null ? 0L : pts;
+                        String dateStr = ts != null ? sdf.format(ts.toDate()) : "Just now";
+
+                        addPointLogRow(actionTitle, module, dateStr, pointVal);
+                    }
+                });
+    }
+
+    /** Dynamically render a single point log entry. */
+    private void addPointLogRow(String title, String module, String date, long points) {
+        TextView row = new TextView(requireContext());
+        row.setText("+" + points + " pts  |  " + title + "\n" + module + " • " + date);
+        row.setTextSize(14f);
+        row.setPadding(24, 18, 24, 18);
+        row.setTextColor(Color.parseColor("#212121"));
+        row.setBackgroundColor(Color.parseColor("#FFFFFF"));
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        params.setMargins(0, 0, 0, 10);
+        row.setLayoutParams(params);
+
+        pointLogsContainer.addView(row);
+    }
+
+    /** FR 4.3: Update tier badge, progress bar, and motivational message. */
+    private void updateLevelAndMotivation(long points) {
+        String level;
+        String message;
+        int progress;
+        String progressText;
+
+        if (points < 50) {
+            level = "Eco Starter";
+            message = "Great start! Keep exploring UM campus to earn more points.";
+            progress = (int) ((points / 50.0) * 100);
+            progressText = (50 - points) + " pts to Green Explorer";
+        } else if (points < 100) {
+            level = "Green Explorer";
+            message = "Awesome work! You're making a real difference at UM.";
+            progress = (int) (((points - 50) / 50.0) * 100);
+            progressText = (100 - points) + " pts to Campus Guardian";
+        } else {
+            level = "Campus Guardian";
+            message = "Eco Champion! Thank you for leading sustainability at UM.";
+            progress = 100;
+            progressText = "Max tier reached!";
+        }
+
+        tvLevelBadge.setText(level);
+        tvMotivationalMsg.setText(message);
+        progressLevel.setProgress(progress);
+        tvProgressLabel.setText(progressText);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (userListener != null) userListener.remove();
+        if (pointLogsListener != null) pointLogsListener.remove();
     }
 }
