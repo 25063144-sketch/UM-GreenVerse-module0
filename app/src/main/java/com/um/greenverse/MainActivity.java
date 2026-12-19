@@ -11,6 +11,7 @@ import com.um.greenverse.module1_explore.ExploreFragment;
 import com.um.greenverse.module2_ecowatch.EcoWatchFragment;
 import com.um.greenverse.module3_ecoconnect.EcoConnectFragment;
 import com.um.greenverse.module4_ecorank.EcoRankFragment;
+import com.um.greenverse.core.SessionManager;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -22,7 +23,8 @@ public class MainActivity extends AppCompatActivity {
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
 
         if(savedInstanceState == null) {
-            loadFragment(new ExploreFragment());
+            loadFragment(new SessionManager(this).isLoggedIn()
+                    ? new ExploreFragment() : new ProfileFragment());
         }
 
         bottomNavigationView.setOnItemSelectedListener(item -> {
