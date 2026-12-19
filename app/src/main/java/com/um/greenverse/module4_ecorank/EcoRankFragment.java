@@ -189,6 +189,65 @@ public class EcoRankFragment extends Fragment {
         pointLogsContainer.addView(row);
     }
 
+    /** FR 4.2: Query top 20 users ordered by ecoPoints descending. */
+    private void loadLeaderboard() {
+        FirebaseUser currentUser = auth.getCurrentUser();
+        String currentUid = currentUser != null ? currentUser.getUid() : "";
+
+        leaderboardListener = db.collection("users")
+                .orderBy("ecoPoints", Query.Direction.DESCENDING)
+                .limit(20)
+                .addSnapshotListener((snapshots, error) -> {
+                    if (!isAdded() || snapshots == null) return;
+
+                    leaderboardContainer.removeAllViews();
+                    int rank = 1;
+                    int myRank = -1;
+
+                    for (DocumentSnapshot doc : snapshots.getDocuments()) {
+                        String uid = doc.getId();
+                        String name = doc.getString("name");
+                        String college = doc.getString("college");
+                        Long stored = doc.getLong("ecoPoints");
+                        long pts = stored == null ? 0L : stored;
+
+                        if (name == null || name.isEmpty()) name = "UM Student";
+                        if (college == null || college.isEmpty()) college = "UM Campus";
+
+                        boolean isMe = uid.equals(currentUid);
+                        if (isMe) myRank = rank;
+
+                        addLeaderboardRow(rank, name, college, pts, isMe);
+                        rank++;
+                    }
+
+                    if (myRank != -1) {
+                        tvMyRank.setText("Your Rank: #" + myRank);
+                    } else {
+                        tvMyRank.setText("Your Rank: Outside Top 20");
+                    }
+                });
+    }
+
+    /** Dynamically render a leaderboard row and highlight the current user. */
+    private void addLeaderboardRow(int rank, String name, String college, long points, boolean isMe) {
+        TextView row = new TextView(requireContext());
+        row.setText("#" + rank + "  " + name + " (" + college + ") — " + points + " pts");
+        row.setTextSize(15f);
+        row.setPadding(24, 20, 24, 20);
+        row.setTextColor(Color.parseColor(isMe ? "#1B5E20" : "#212121"));
+        row.setBackgroundColor(Color.parseColor(isMe ? "#E8F5E9" : "#FFFFFF"));
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        params.setMargins(0, 0, 0, 12);
+        row.setLayoutParams(params);
+
+        leaderboardContainer.addView(row);
+    }
+    
     /** FR 4.3: Update tier badge, progress bar, and motivational message. */
     private void updateLevelAndMotivation(long points) {
         String level;
