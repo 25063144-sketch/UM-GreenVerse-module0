@@ -42,6 +42,7 @@ public class EcoRankFragment extends Fragment {
 
     private ListenerRegistration userListener;
     private ListenerRegistration pointLogsListener;
+    private ListenerRegistration leaderboardListener;
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -100,6 +101,7 @@ public class EcoRankFragment extends Fragment {
 
         loadMyDashboard();
         loadPointLogs();
+        loadLeaderboard();
 
         return view;
     }
@@ -222,5 +224,6 @@ public class EcoRankFragment extends Fragment {
         super.onDestroyView();
         if (userListener != null) userListener.remove();
         if (pointLogsListener != null) pointLogsListener.remove();
+        if(leaderboardListener!=null) leaderboardListener.remove();
     }
 }
