@@ -1,14 +1,31 @@
 package com.um.greenverse.module4_ecorank;
 
+import android.graphics.Color;
 import android.os.Bundle;
 
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.google.firebase.Timestamp;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.Query;
 import com.um.greenverse.R;
+
+import java.text.SimpleDateFormat;
+import java.util.Locale;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -16,6 +33,12 @@ import com.um.greenverse.R;
  * create an instance of this fragment.
  */
 public class EcoRankFragment extends Fragment {
+    private final FirebaseAuth auth= FirebaseAuth.getInstance();
+    private final FirebaseFirestore db=FirebaseFirestore.getInstance();
+
+    private TextView tvTotalPoints, tvLevelBadge, tvMotivationalMsg, tvMyRank, tvProgressLabel, tvActivityCount;
+    private ProgressBar progressLevel;
+    private LinearLayout leaderboardContainer, pointLogsContainer;
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
