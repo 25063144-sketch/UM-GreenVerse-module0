@@ -28,9 +28,9 @@ import java.text.SimpleDateFormat;
 import java.util.Locale;
 
 /**
- * A simple {@link Fragment} subclass.
- * Use the {@link EcoRankFragment#newInstance} factory method to
- * create an instance of this fragment.
+- A simple {@link Fragment} subclass.
+- Use the {@link EcoRankFragment#newInstance} factory method to
+- create an instance of this fragment.
  */
 public class EcoRankFragment extends Fragment {
     private final FirebaseAuth auth= FirebaseAuth.getInstance();
@@ -58,12 +58,12 @@ public class EcoRankFragment extends Fragment {
     }
 
     /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
+- Use this factory method to create a new instance of
+- this fragment using the provided parameters.
      *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment EcoRankFragment.
+- @param param1 Parameter 1.
+- @param param2 Parameter 2.
+- @return A new instance of fragment EcoRankFragment.
      */
     // TODO: Rename and change types and number of parameters
     public static EcoRankFragment newInstance(String param1, String param2) {
