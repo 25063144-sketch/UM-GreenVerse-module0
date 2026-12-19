@@ -17,36 +17,36 @@ public class EcoSpotRepository {
                 "rimba_ilmu",
                 "Rimba Ilmu Botanic Garden",
                 "80-hectare tropical conservatory housing over 1,600 plant species. Acts as an urban carbon sink that cools surrounding campus microclimates.",
-                3.1301, 101.6581,
+                3.1311, 101.6578,
                 50.0,
-                "",
+                "rimba_ilmu",
                 true
         ));
         spots.add(new EcoSpot(
                 "tasik_varsiti",
                 "Tasik Varsiti",
                 "Central campus lake supporting aquatic flora, fish, and migratory birds. Serves as a stormwater retention basin reducing flash flood risks.",
-                3.1209, 101.6544,
+                3.119167, 101.657778,
                 50.0,
-                "",
+                "tasik_varsiti",
                 true
         ));
         spots.add(new EcoSpot(
                 "sungai_pantai",
                 "Sungai Pantai Fringe",
                 "Riparian river corridor along southern UM. Riparian vegetation filters runoff and prevents bank erosion during monsoon rains.",
-                3.1185, 101.6562,
+                3.11824, 101.66215,
                 50.0,
-                "",
+                "sungai_pantai",
                 true
         ));
         spots.add(new EcoSpot(
                 "bukit_cinta",
                 "Bukit Cinta Green Trail",
                 "Elevated secondary forest trail connecting residential colleges. Preserves hillside soil stability and reduces the urban heat island effect.",
-                3.1245, 101.6518,
+                3.1285, 101.6565,
                 50.0,
-                "",
+                "bukit_cinta",
                 true
         ));
         return spots;
