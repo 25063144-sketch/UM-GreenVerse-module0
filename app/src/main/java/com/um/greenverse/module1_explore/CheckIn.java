@@ -14,7 +14,6 @@ public class CheckIn {
     private int ecoPointsAwarded;
     private Timestamp timestamp;
 
-    // Required empty constructor for Firebase Firestore deserialization
     public CheckIn() {}
 
     public CheckIn(String checkInId, String userId, String spotId, String spotName,

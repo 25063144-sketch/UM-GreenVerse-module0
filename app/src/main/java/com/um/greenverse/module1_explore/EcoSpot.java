@@ -10,7 +10,6 @@ public class EcoSpot {
     private String imageUrl;
     private Boolean isActive;
 
-    // Required empty constructor for Firebase Firestore deserialization
     public EcoSpot() {}
 
     public EcoSpot(String spotId, String spotName, String description,
