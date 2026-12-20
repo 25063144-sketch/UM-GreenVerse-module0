@@ -24,7 +24,7 @@ public class AttendanceRepository {
         db = FirebaseFirestore.getInstance();
     }
 
-    // FR 3.3 & FR 3.4: Mark self-check-in attendance and award EcoPoints atomically
+    // FR 3.3 & FR 3.4: Validate date and time, then mark attendance & award EcoPoints atomically
     public Task<Void> markAttendance(String eventId, String userId) {
 
         DocumentReference eventRef = db.collection(EVENTS).document(eventId);
@@ -41,40 +41,40 @@ public class AttendanceRepository {
             DocumentSnapshot userSnapshot = transaction.get(userRef);
             DocumentSnapshot pointLogSnapshot = transaction.get(pointLogRef);
 
-            // 1. Check event
+            // 1. Check activity existence & status
             if (!eventSnapshot.exists()) {
-                throw new IllegalStateException("Event does not exist.");
+                throw new IllegalStateException("Activity does not exist.");
             }
             if ("Cancelled".equalsIgnoreCase(eventSnapshot.getString("status"))) {
-                throw new IllegalStateException("This event has been cancelled.");
+                throw new IllegalStateException("This activity has been cancelled.");
             }
 
             // 2. Check registration
             if (!registrationSnapshot.exists()) {
-                throw new IllegalStateException("You must register before marking attendance.");
+                throw new IllegalStateException("You must register before checking in.");
             }
             if ("Attended".equalsIgnoreCase(registrationSnapshot.getString("attendanceStatus"))) {
-                throw new IllegalStateException("Attendance has already been marked.");
+                throw new IllegalStateException("You have already checked in to this activity.");
             }
 
-            // 3. Validate event time
+            // 3. Validate scheduled date & time
             Timestamp startTime = eventSnapshot.getTimestamp("startTime");
             Timestamp endTime = eventSnapshot.getTimestamp("endTime");
             if (startTime == null || endTime == null) {
-                throw new IllegalStateException("Event time has not been configured.");
+                throw new IllegalStateException("Activity time has not been configured.");
             }
 
             Timestamp currentTime = Timestamp.now();
             if (currentTime.compareTo(startTime) < 0) {
-                throw new IllegalStateException("The event has not started yet.");
+                throw new IllegalStateException("Check-in is not open yet. Please wait until the scheduled date and time.");
             }
             if (currentTime.compareTo(endTime) > 0) {
-                throw new IllegalStateException("The event has already ended.");
+                throw new IllegalStateException("Check-in is closed because the activity has ended.");
             }
 
             // 4. Prevent duplicate EcoPoints
             if (pointLogSnapshot.exists()) {
-                throw new IllegalStateException("EcoPoints have already been awarded.");
+                throw new IllegalStateException("EcoPoints have already been awarded for this activity.");
             }
 
             // 5. Check user account
@@ -86,7 +86,7 @@ public class AttendanceRepository {
             long basePoints = currentPoints == null ? 0L : currentPoints;
             String eventName = eventSnapshot.getString("eventName");
             if (eventName == null || eventName.trim().isEmpty()) {
-                eventName = "Campus sustainability event";
+                eventName = "Campus sustainability activity";
             }
 
             // 6. Update attendance status
@@ -100,7 +100,7 @@ public class AttendanceRepository {
             // 7. Update user's EcoPoints balance
             transaction.update(userRef, "ecoPoints", basePoints + ATTENDANCE_POINTS);
 
-            // 8. Write to users/{uid}/point_logs (matches EcoPointManager & EcoRankFragment)
+            // 8. Write point log
             Map<String, Object> logEntry = new HashMap<>();
             logEntry.put("module", "EcoConnect");
             logEntry.put("actionTitle", "Attended " + eventName);

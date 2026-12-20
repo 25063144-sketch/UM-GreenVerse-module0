@@ -1,88 +1,62 @@
-
 package com.um.greenverse.module3_ecoconnect.validation;
 
-import com.um.greenverse.module3_ecoconnect.model.Event;
 import com.google.firebase.Timestamp;
+import com.um.greenverse.module3_ecoconnect.model.Event;
 
 public class EventValidator {
 
-    // Validate event information before saving
     public static String validateEvent(Event event) {
-
-        // 1. Check whether event object exists
         if (event == null) {
-            return "Event information cannot be empty.";
+            return "Activity information cannot be empty.";
         }
-
-        // 2. Check event name
-        if (event.getEventName() == null ||
-                event.getEventName().trim().isEmpty()) {
-            return "Please enter an event name.";
+        if (isBlank(event.getEventName())) {
+            return "Please enter an activity title.";
         }
-
-        // 3. Check description
-        if (event.getDescription() == null ||
-                event.getDescription().trim().isEmpty()) {
-            return "Please enter an event description.";
+        if (isBlank(event.getDescription())) {
+            return "Please enter an activity description.";
         }
-
-        // 4. Check category
-        if (event.getCategory() == null ||
-                event.getCategory().trim().isEmpty()) {
-            return "Please select an event category.";
+        if (isBlank(event.getObjectives())) {
+            return "Please enter activity objectives.";
         }
-
-        // 5. Check organiser ID
-        if (event.getOrganiserId() == null ||
-                event.getOrganiserId().trim().isEmpty()) {
+        if (isBlank(event.getCategory())) {
+            return "Please enter an activity category.";
+        }
+        if (isBlank(event.getOrganiserId())) {
             return "Organiser information is missing.";
         }
-
-        // 6. Check venue
-        if (event.getVenue() == null ||
-                event.getVenue().trim().isEmpty()) {
-            return "Please enter an event venue.";
+        if (isBlank(event.getVenue())) {
+            return "Please enter an activity venue.";
         }
-
-        // 7. Check event date
         if (event.getEventDate() == null) {
-            return "Please select an event date.";
+            return "Please select an activity date.";
         }
 
-        // 8. Check event start time
         Timestamp startTime = event.getStartTime();
-
-        if (startTime == null) {
-            return "Please enter the event start time.";
-        }
-
-        // 9. Check event end time
         Timestamp endTime = event.getEndTime();
-
+        if (startTime == null) {
+            return "Please select the start time.";
+        }
         if (endTime == null) {
-            return "Please enter the event end time.";
+            return "Please select the end time.";
         }
-
-        // 10. Check time sequence
         if (startTime.compareTo(endTime) >= 0) {
-            return "Event end time must be later than start time.";
+            return "End time must be later than start time.";
         }
 
-        // 11. Check event capacity
         if (event.getCapacity() <= 0) {
-            return "Event capacity must be greater than zero.";
+            return "Maximum participants must be greater than zero.";
         }
-
-        // 12. Check registered count
         if (event.getRegisteredCount() < 0) {
             return "Registered count cannot be negative.";
         }
-
         if (event.getRegisteredCount() > event.getCapacity()) {
-            return "Registered count cannot exceed event capacity.";
+            return "Registered count cannot exceed capacity.";
         }
 
-        // All validation checks passed
         return null;
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
     }
 }

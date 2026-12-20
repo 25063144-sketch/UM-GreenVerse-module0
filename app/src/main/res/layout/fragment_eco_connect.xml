@@ -29,22 +29,22 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Discover UM sustainability events, RSVP, and self-check in to earn EcoPoints."
+            android:text="Upload or join campus sustainability activities, then check in at the venue to earn EcoPoints."
             android:textColor="@color/greenverse_text_secondary"
             android:textSize="14sp" />
 
-        <!-- FR 3.1: Create Event -->
+        <!-- FR 3.1: Upload Activity -->
         <Button
             android:id="@+id/button_create_event"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:backgroundTint="@color/greenverse_green"
-            android:text="＋  Create Event"
+            android:text="＋  Upload Activity"
             android:textAllCaps="false"
             android:textColor="#FFFFFF" />
 
-        <!-- FR 3.2: Filter by Category & College/Faculty -->
+        <!-- FR 3.2: Filter -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -74,22 +74,21 @@
             android:orientation="horizontal">
 
             <Button
-                android:id="@+id/button_upcoming_events"
+                android:id="@+id/button_explore_activities"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:text="Upcoming Events"
+                android:text="Explore Activities"
                 android:textAllCaps="false" />
 
             <Button
-                android:id="@+id/button_my_rsvps"
-                style="?attr/materialButtonOutlinedStyle"
+                android:id="@+id/button_my_activities"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:text="My RSVPs"
+                android:text="My Activities"
                 android:textAllCaps="false" />
         </LinearLayout>
 
@@ -107,12 +106,11 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:gravity="center"
-            android:text="No upcoming events yet. Create one to rally your campus!"
+            android:text="No upcoming activities yet."
             android:textColor="@color/greenverse_text_secondary"
             android:textSize="15sp"
             android:visibility="gone" />
 
-        <!-- Event List Container -->
         <LinearLayout
             android:id="@+id/layout_events"
             android:layout_width="match_parent"

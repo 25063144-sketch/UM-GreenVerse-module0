@@ -34,11 +34,20 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tv_event_objective"
+            android:id="@+id/tv_event_description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Objective: Remove plastic litter around the lake perimeter."
+            android:text="Join us for a morning cleanup around Tasik Varsiti."
+            android:textColor="@color/greenverse_text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tv_event_objective"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Objectives: Remove plastic litter around the lake."
             android:textColor="@color/greenverse_text_secondary"
             android:textSize="13sp" />
 
@@ -47,7 +56,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Date: 2026-12-25 09:00 AM"
+            android:text="Schedule: 2026-12-25 09:00 - 11:00"
             android:textColor="@color/greenverse_text_secondary"
             android:textSize="13sp" />
 
@@ -74,7 +83,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Check-in opens when event starts"
+            android:text="Register first to unlock check-in"
             android:textColor="@color/greenverse_text_secondary"
             android:textSize="12sp"
             android:textStyle="italic" />
@@ -85,39 +94,36 @@
             android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
-            <!-- FR 3.2: One-tap RSVP -->
             <Button
-                android:id="@+id/btn_event_rsvp"
+                android:id="@+id/btn_event_register"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:text="RSVP"
+                android:text="Register"
                 android:textAllCaps="false" />
 
-            <!-- FR 3.3 & FR 3.4: Self-Check-in Attendance Button -->
             <Button
                 android:id="@+id/btn_event_checkin"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:backgroundTint="@color/greenverse_green"
+                android:backgroundTint="#BDBDBD"
                 android:enabled="false"
                 android:text="Check In"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
 
-        <!-- FR 3.1: Organizer Edit Action (show only for event creator) -->
         <Button
             android:id="@+id/btn_event_edit"
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Edit Event"
+            android:text="Edit Activity"
             android:textAllCaps="false"
             android:visibility="gone" />
 
