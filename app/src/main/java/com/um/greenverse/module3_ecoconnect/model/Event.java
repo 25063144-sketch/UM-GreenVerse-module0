@@ -10,7 +10,7 @@ public class Event {
     private String category;
     private String organiserId;
     private String venue;
-
+    private String college;
     private Timestamp eventDate;
     private Timestamp startTime;
     private Timestamp endTime;
@@ -117,6 +117,11 @@ public class Event {
         this.registeredCount = registeredCount;
     }
 
+    public String getCollege() { return college; }
+
+    public void setCollege(String college) {
+        this.college = college;
+    }
     public String getStatus() {
         return status;
     }
