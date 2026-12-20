@@ -1,16 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:background="@color/greenverse_surface"
+    android:fillViewport="true"
+    tools:context=".module3_ecoconnect.EcoConnectFragment">
 
-    <TextView
-        android:id="@+id/tvEcoConnectTitle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="EcoConnect"
-        android:textSize="24sp"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="22dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="28dp">
 
-</LinearLayout>
+        <TextView
+            android:id="@+id/tvEcoConnectTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="EcoConnect"
+            android:textColor="@color/greenverse_green_dark"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Discover UM sustainability events, RSVP, and self-check in to earn EcoPoints."
+            android:textColor="@color/greenverse_text_secondary"
+            android:textSize="14sp" />
+
+        <!-- FR 3.1: Create Event -->
+        <Button
+            android:id="@+id/button_create_event"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/greenverse_green"
+            android:text="＋  Create Event"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF" />
+
+        <!-- FR 3.2: Filter by Category & College/Faculty -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <Spinner
+                android:id="@+id/spinner_event_category"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1" />
+
+            <Spinner
+                android:id="@+id/spinner_event_college"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- FR 3.2 / FR 3.3: View Toggle -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/button_upcoming_events"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="Upcoming Events"
+                android:textAllCaps="false" />
+
+            <Button
+                android:id="@+id/button_my_rsvps"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="My RSVPs"
+                android:textAllCaps="false" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progress_events"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="20dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/text_empty_events"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:text="No upcoming events yet. Create one to rally your campus!"
+            android:textColor="@color/greenverse_text_secondary"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <!-- Event List Container -->
+        <LinearLayout
+            android:id="@+id/layout_events"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical" />
+
+    </LinearLayout>
+</ScrollView>

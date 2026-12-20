@@ -64,7 +64,7 @@ public class EventRepository {
                 .get();
     }
 
-    // 5. Retrieve events created by a specific organiser
+    // 5. Retrieve events created by a specific organizer
     public Task<QuerySnapshot> getEventsByOrganiser(String organiserId) {
 
         return db.collection(COLLECTION)
@@ -102,6 +102,7 @@ public class EventRepository {
             updates.put("eventName", event.getEventName());
             updates.put("description", event.getDescription());
             updates.put("category", event.getCategory());
+            updates.put("college", event.getCollege());
             updates.put("venue", event.getVenue());
             updates.put("eventDate", event.getEventDate());
             updates.put("startTime", event.getStartTime());

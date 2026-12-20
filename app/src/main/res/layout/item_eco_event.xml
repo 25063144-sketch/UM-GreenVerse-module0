@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tv_event_category"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cleanup"
+            android:textColor="@color/greenverse_green"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_event_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Tasik Varsiti Cleanup"
+            android:textColor="@color/greenverse_green_dark"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_event_objective"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Objective: Remove plastic litter around the lake perimeter."
+            android:textColor="@color/greenverse_text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tv_event_datetime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Date: 2026-12-25 09:00 AM"
+            android:textColor="@color/greenverse_text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tv_event_venue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Venue: Tasik Varsiti"
+            android:textColor="@color/greenverse_text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tv_event_capacity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Participants: 12 / 30"
+            android:textColor="@color/greenverse_text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tv_attendance_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Check-in opens when event starts"
+            android:textColor="@color/greenverse_text_secondary"
+            android:textSize="12sp"
+            android:textStyle="italic" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <!-- FR 3.2: One-tap RSVP -->
+            <Button
+                android:id="@+id/btn_event_rsvp"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="RSVP"
+                android:textAllCaps="false" />
+
+            <!-- FR 3.3 & FR 3.4: Self-Check-in Attendance Button -->
+            <Button
+                android:id="@+id/btn_event_checkin"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/greenverse_green"
+                android:enabled="false"
+                android:text="Check In"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <!-- FR 3.1: Organizer Edit Action (show only for event creator) -->
+        <Button
+            android:id="@+id/btn_event_edit"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Edit Event"
+            android:textAllCaps="false"
+            android:visibility="gone" />
+
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

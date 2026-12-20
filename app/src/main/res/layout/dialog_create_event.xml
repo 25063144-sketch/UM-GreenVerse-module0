@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/tv_dialog_event_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Create Sustainability Event"
+            android:textColor="@color/greenverse_green_dark"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_event_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="Event title"
+            android:inputType="textCapWords" />
+
+        <EditText
+            android:id="@+id/et_event_category"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="Category (e.g., Cleanup, Tree Planting, Recycling)"
+            android:inputType="textCapWords" />
+
+        <EditText
+            android:id="@+id/et_event_college"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="Residential college / Faculty"
+            android:inputType="textCapWords" />
+
+        <EditText
+            android:id="@+id/et_event_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:clickable="true"
+            android:focusable="false"
+            android:hint="Date &amp; time (tap to select)" />
+
+        <EditText
+            android:id="@+id/et_event_venue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="UM Venue (e.g., Tasik Varsiti, Rimba Ilmu)"
+            android:inputType="textCapWords" />
+
+        <EditText
+            android:id="@+id/et_event_capacity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="Capacity (max participants)"
+            android:inputType="number" />
+
+        <EditText
+            android:id="@+id/et_event_objective"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="Event objective"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLines="3" />
+
+        <ProgressBar
+            android:id="@+id/progress_save_event"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btn_save_event"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:backgroundTint="@color/greenverse_green"
+            android:text="Publish Event"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF" />
+
+    </LinearLayout>
+</ScrollView>

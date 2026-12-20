@@ -30,21 +30,70 @@
             android:textColor="@color/greenverse_text_secondary"
             android:textSize="14sp" />
 
+        <!-- Authentication Form -->
         <LinearLayout
             android:id="@+id/auth_form"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
             android:orientation="vertical">
-            <EditText android:id="@+id/input_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Full name (for registration)" android:inputType="textCapWords" />
-            <EditText android:id="@+id/input_email" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:hint="UM email" android:inputType="textEmailAddress" />
-            <EditText android:id="@+id/input_college" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:hint="Residential college (optional)" android:inputType="textCapWords" />
-            <EditText android:id="@+id/input_password" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:hint="Password (at least 6 characters)" android:inputType="textPassword" />
-            <Button android:id="@+id/button_login" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="Log in" android:textAllCaps="false" />
-            <Button android:id="@+id/button_register" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Create account" android:textAllCaps="false" />
-            <Button android:id="@+id/button_reset_password" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Forgot password?" android:textAllCaps="false" />
+
+            <EditText
+                android:id="@+id/input_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Full name (for registration)"
+                android:inputType="textCapWords" />
+
+            <EditText
+                android:id="@+id/input_email"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:hint="UM email"
+                android:inputType="textEmailAddress" />
+
+            <EditText
+                android:id="@+id/input_college"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:hint="Residential college (optional)"
+                android:inputType="textCapWords" />
+
+            <EditText
+                android:id="@+id/input_password"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:hint="Password (at least 6 characters)"
+                android:inputType="textPassword" />
+
+            <Button
+                android:id="@+id/button_login"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Log in"
+                android:textAllCaps="false" />
+
+            <Button
+                android:id="@+id/button_register"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Create account"
+                android:textAllCaps="false" />
+
+            <Button
+                android:id="@+id/button_reset_password"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Forgot password?"
+                android:textAllCaps="false" />
+
         </LinearLayout>
 
+        <!-- Account Panel -->
         <LinearLayout
             android:id="@+id/account_panel"
             android:layout_width="match_parent"
@@ -52,14 +101,116 @@
             android:layout_marginTop="22dp"
             android:orientation="vertical"
             android:visibility="gone">
-            <TextView android:id="@+id/text_avatar" android:layout_width="64dp" android:layout_height="64dp" android:background="@color/greenverse_green" android:gravity="center" android:textColor="@color/white" android:textSize="26sp" android:textStyle="bold" />
-            <TextView android:id="@+id/text_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:textColor="@color/greenverse_green_dark" android:textSize="22sp" android:textStyle="bold" />
-            <TextView android:id="@+id/text_email" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/greenverse_text_secondary" />
-            <TextView android:id="@+id/text_college" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/greenverse_text_secondary" />
-            <TextView android:id="@+id/text_points" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:textColor="@color/greenverse_green_dark" android:textSize="18sp" android:textStyle="bold" />
-            <Button android:id="@+id/button_logout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="Log out" android:textAllCaps="false" />
+
+            <TextView
+                android:id="@+id/text_avatar"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@color/greenverse_green"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/text_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:textColor="@color/greenverse_green_dark"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/text_email"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/greenverse_text_secondary" />
+
+            <TextView
+                android:id="@+id/text_college"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/greenverse_text_secondary" />
+
+            <TextView
+                android:id="@+id/text_points"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:textColor="@color/greenverse_green_dark"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <!-- Edit Profile Form -->
+            <LinearLayout
+                android:id="@+id/edit_profile_form"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/input_edit_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Display name"
+                    android:inputType="textCapWords" />
+
+                <EditText
+                    android:id="@+id/input_edit_college"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:hint="Residential college"
+                    android:inputType="textCapWords" />
+
+                <Button
+                    android:id="@+id/button_save_profile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Save Changes"
+                    android:textAllCaps="false" />
+
+                <Button
+                    android:id="@+id/button_cancel_edit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Cancel"
+                    android:textAllCaps="false" />
+
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/button_edit_profile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Edit Profile"
+                android:textAllCaps="false" />
+
+            <Button
+                android:id="@+id/button_logout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Log out"
+                android:textAllCaps="false" />
+
         </LinearLayout>
 
-        <ProgressBar android:id="@+id/progress_auth" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="16dp" android:visibility="gone" />
+        <ProgressBar
+            android:id="@+id/progress_auth"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
+
     </LinearLayout>
+
 </ScrollView>

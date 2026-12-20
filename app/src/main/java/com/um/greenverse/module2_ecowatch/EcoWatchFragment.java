@@ -33,33 +33,35 @@ import androidx.fragment.app.Fragment;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.firebase.Timestamp;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
-import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.label.ImageLabel;
 import com.google.mlkit.vision.label.ImageLabeler;
+import com.google.mlkit.vision.label.ImageLabeling;
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions;
 import com.um.greenverse.R;
 import com.um.greenverse.core.EcoPointManager;
 import com.um.greenverse.core.SessionManager;
 
 import java.text.DateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.ArrayList;
 
 /** Module 2: EcoWatch environmental reporting and peer resolution. */
 public class EcoWatchFragment extends Fragment {
 
-    private static final int LOCATION_REQUEST_CODE = 2002;
     private static final String COLLECTION_REPORTS = "hazardReports";
+    private static final int RESOLUTION_POINTS_REWARD = 20;
 
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private final FirebaseStorage storage = FirebaseStorage.getInstance();
@@ -73,16 +75,27 @@ public class EcoWatchFragment extends Fragment {
 
     private Uri selectedBeforePhoto;
     private Uri selectedAfterPhoto;
+    private String lastAiSuggestion = "";
     private ImageView activeBeforePreview;
     private ImageView activeAfterPreview;
     private Spinner activeCategorySpinner;
     private AlertDialog createDialog;
     private AlertDialog resolveDialog;
 
+    private final ActivityResultLauncher<String> locationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (Boolean.TRUE.equals(granted)) {
+                    fetchLastLocation();
+                } else {
+                    showToast("Location permission denied. You can enter the place manually.");
+                }
+            });
+
     private final ActivityResultLauncher<String> beforePhotoPicker =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) {
                     selectedBeforePhoto = uri;
+                    lastAiSuggestion = "";
                     if (activeBeforePreview != null) activeBeforePreview.setImageURI(uri);
                     suggestHazardCategory(uri);
                 }
@@ -102,6 +115,12 @@ public class EcoWatchFragment extends Fragment {
 
     private SessionManager session() {
         return new SessionManager(requireContext());
+    }
+
+    private String getCurrentUserId() {
+        if (!isAdded()) return null;
+        String uid = session().getUserId();
+        return (uid == null || uid.trim().isEmpty()) ? null : uid.trim();
     }
 
     @Override
@@ -139,28 +158,33 @@ public class EcoWatchFragment extends Fragment {
     }
 
     private void requestLocationIfNeeded() {
+        if (!isAdded()) return;
         if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
                 == PackageManager.PERMISSION_GRANTED) {
-            locationClient.getLastLocation().addOnSuccessListener(location -> lastLocation = location);
+            fetchLastLocation();
         } else {
-            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION_REQUEST_CODE);
+            locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION);
         }
     }
 
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
-                                           @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == LOCATION_REQUEST_CODE && grantResults.length > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED) requestLocationIfNeeded();
+    private void fetchLastLocation() {
+        if (!isAdded()) return;
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        locationClient.getLastLocation().addOnSuccessListener(location -> {
+            if (!isAdded()) return;
+            lastLocation = location;
+        });
     }
 
     private void loadReports() {
-        if (reportsLayout == null) return;
+        if (reportsLayout == null || !isAdded()) return;
         setLoading(true);
         Query query = db.collection(COLLECTION_REPORTS);
         if (showingMyReports) {
-            String uid = session().getUserId();
+            String uid = getCurrentUserId();
             if (uid == null) {
                 setLoading(false);
                 renderReports(new ArrayList<>());
@@ -171,36 +195,44 @@ public class EcoWatchFragment extends Fragment {
         }
         query.orderBy("createdAt", Query.Direction.DESCENDING).limit(50).get()
                 .addOnSuccessListener(snapshot -> {
+                    if (!isAdded()) return;
                     setLoading(false);
                     renderReports(snapshot.getDocuments());
                 })
                 .addOnFailureListener(firstError -> {
+                    if (!isAdded()) return;
                     Query fallback = db.collection(COLLECTION_REPORTS);
                     if (showingMyReports) {
-                        String uid = session().getUserId();
+                        String uid = getCurrentUserId();
                         if (uid != null) fallback = fallback.whereEqualTo("reporterId", uid);
                     }
                     fallback.limit(50).get()
-                        .addOnSuccessListener(snapshot -> {
-                            setLoading(false);
-                            renderReports(snapshot.getDocuments());
-                        })
-                        .addOnFailureListener(error -> {
-                            setLoading(false);
-                            showToast("Unable to load reports: " + error.getLocalizedMessage());
-                        });
+                            .addOnSuccessListener(snapshot -> {
+                                if (!isAdded()) return;
+                                setLoading(false);
+                                renderReports(snapshot.getDocuments());
+                            })
+                            .addOnFailureListener(error -> {
+                                if (!isAdded()) return;
+                                setLoading(false);
+                                showToast("Unable to load reports: " + error.getLocalizedMessage());
+                            });
                 });
     }
 
     private void renderReports(List<DocumentSnapshot> documents) {
+        if (!isAdded() || reportsLayout == null || emptyText == null) return;
         reportsLayout.removeAllViews();
         emptyText.setVisibility(documents.isEmpty() ? View.VISIBLE : View.GONE);
-        for (DocumentSnapshot document : documents) reportsLayout.addView(createReportCard(document));
+        for (DocumentSnapshot document : documents) {
+            reportsLayout.addView(createReportCard(document));
+        }
     }
 
     private View createReportCard(DocumentSnapshot document) {
         Map<String, Object> data = document.getData();
         if (data == null) data = new HashMap<>();
+
         LinearLayout card = new LinearLayout(requireContext());
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(16), dp(14), dp(16), dp(14));
@@ -212,21 +244,35 @@ public class EcoWatchFragment extends Fragment {
         cardParams.setMargins(0, 0, 0, dp(12));
         card.setLayoutParams(cardParams);
 
+        boolean isEscalated = Boolean.TRUE.equals(data.get("isEscalated"));
+
         TextView title = textView(value(data, "hazardCategory", "Environmental issue"), 18,
                 Color.rgb(27, 94, 32));
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         card.addView(title);
+
+        if (isEscalated) {
+            TextView escalatedTag = textView("⚠ Escalated to "
+                    + value(data, "assignedDepartment", "UM Unit"), 12, Color.rgb(198, 40, 40));
+            escalatedTag.setTypeface(null, android.graphics.Typeface.BOLD);
+            escalatedTag.setPadding(0, dp(4), 0, 0);
+            card.addView(escalatedTag);
+        }
+
         TextView location = textView("📍 " + value(data, "locationName", "UM campus"), 14, Color.DKGRAY);
         location.setPadding(0, dp(5), 0, 0);
         card.addView(location);
+
         TextView description = textView(value(data, "description", "No description provided."), 14,
                 Color.rgb(80, 80, 80));
         description.setPadding(0, dp(6), 0, 0);
         card.addView(description);
+
         TextView metadata = textView("Severity: " + value(data, "severity", "Medium") + "  •  "
                 + formatTimestamp(data.get("createdAt")), 12, Color.rgb(100, 100, 100));
         metadata.setPadding(0, dp(8), 0, 0);
         card.addView(metadata);
+
         String statusValue = value(data, "status", "Open");
         TextView status = textView("Status: " + statusValue + "  •  "
                 + value(data, "assignedDepartment", "Pending assignment"), 13, statusColor(statusValue));
@@ -236,9 +282,11 @@ public class EcoWatchFragment extends Fragment {
 
         LinearLayout actions = new LinearLayout(requireContext());
         actions.setGravity(Gravity.END);
-        String uid = session().getUserId();
+        String uid = getCurrentUserId();
         String claimedBy = value(data, "claimedBy", "");
-        if ("Open".equalsIgnoreCase(statusValue) && uid != null
+
+        // FR 2.3: Only non-escalated Open tasks can be claimed by peer students
+        if (!isEscalated && "Open".equalsIgnoreCase(statusValue) && uid != null
                 && !uid.equals(value(data, "reporterId", ""))) {
             Button claim = smallButton("Claim task");
             claim.setOnClickListener(v -> claimReport(document.getId()));
@@ -257,56 +305,78 @@ public class EcoWatchFragment extends Fragment {
     }
 
     private void showCreateReportDialog() {
+        if (getCurrentUserId() == null) {
+            showToast("Please log in before submitting a report.");
+            return;
+        }
+
         selectedBeforePhoto = null;
+        lastAiSuggestion = "";
+
         LinearLayout form = dialogContainer();
         TextView heading = textView("Report an environmental issue", 20, Color.rgb(27, 94, 32));
         heading.setTypeface(null, android.graphics.Typeface.BOLD);
         form.addView(heading);
+
         ImageView preview = imagePreview();
         activeBeforePreview = preview;
         form.addView(preview);
+
         Button choosePhoto = dialogButton("Choose hazard photo");
         choosePhoto.setOnClickListener(v -> beforePhotoPicker.launch("image/*"));
         form.addView(choosePhoto);
 
-        Spinner categorySpinner = spinner(new String[]{"Overflowing bin", "Clogged drain", "Water leakage",
-                "Fallen tree", "Other"});
+        Spinner categorySpinner = spinner(new String[]{
+                "Overflowing bin", "Clogged drain", "Water leakage", "Fallen tree", "Other"
+        });
         activeCategorySpinner = categorySpinner;
         form.addView(labelled("Hazard category", categorySpinner));
+
         Spinner severitySpinner = spinner(new String[]{"Low", "Medium", "High"});
         form.addView(labelled("Severity", severitySpinner));
-        Spinner departmentSpinner = spinner(new String[]{"JPPHB", "Keselamatan", "Pending assignment"});
-        form.addView(labelled("Responsible UM unit", departmentSpinner));
+
+        Spinner departmentSpinner = spinner(new String[]{"Pending assignment", "JPPHB", "Keselamatan"});
+        form.addView(labelled("Responsible UM unit (for severe hazards)", departmentSpinner));
+
         EditText locationInput = editText("Location (e.g. KK12 cafeteria)");
         form.addView(locationInput);
+
         Button useLocation = dialogButton("Use my current location");
         useLocation.setOnClickListener(v -> {
             requestLocationIfNeeded();
-            if (lastLocation != null) locationInput.setText(String.format(Locale.US,
-                    "UM campus (%.5f, %.5f)", lastLocation.getLatitude(), lastLocation.getLongitude()));
-            else showToast("Location is not available yet. You can enter the place manually.");
+            if (lastLocation != null) {
+                locationInput.setText(String.format(Locale.US,
+                        "UM campus (%.5f, %.5f)", lastLocation.getLatitude(), lastLocation.getLongitude()));
+            } else {
+                showToast("Location is not available yet. You can enter the place manually.");
+            }
         });
         form.addView(useLocation);
+
         EditText descriptionInput = editText("Describe what you observed");
         descriptionInput.setMinLines(3);
         descriptionInput.setGravity(Gravity.TOP | Gravity.START);
         form.addView(descriptionInput);
 
-        createDialog = new AlertDialog.Builder(requireContext()).setView(form)
-                .setNegativeButton("Cancel", null).setPositiveButton("Submit report", null).create();
+        createDialog = new AlertDialog.Builder(requireContext())
+                .setView(form)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Submit report", null)
+                .create();
         createDialog.setOnShowListener(dialog -> createDialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(v -> submitReport(categorySpinner, severitySpinner, departmentSpinner,
                         locationInput, descriptionInput)));
         createDialog.setOnDismissListener(dialog -> {
             activeBeforePreview = null;
             activeCategorySpinner = null;
+            createDialog = null;
         });
         createDialog.show();
     }
 
     private void submitReport(Spinner categorySpinner, Spinner severitySpinner, Spinner departmentSpinner,
                               EditText locationInput, EditText descriptionInput) {
-        String uid = session().getUserId();
+        String uid = getCurrentUserId();
         if (uid == null) {
             showToast("Please log in before submitting a report.");
             return;
@@ -321,24 +391,43 @@ public class EcoWatchFragment extends Fragment {
             showToast("Please provide a location and description.");
             return;
         }
-        createDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+
+        String selectedCategory = categorySpinner.getSelectedItem().toString();
+        String selectedSeverity = severitySpinner.getSelectedItem().toString();
+        String selectedDept = departmentSpinner.getSelectedItem().toString();
+
+        // FR 2.4: Auto-flag severe hazards for official department escalation
+        boolean isEscalated = "High".equalsIgnoreCase(selectedSeverity)
+                || "Fallen tree".equalsIgnoreCase(selectedCategory);
+        if (isEscalated && "Pending assignment".equalsIgnoreCase(selectedDept)) {
+            selectedDept = "Fallen tree".equalsIgnoreCase(selectedCategory) ? "Keselamatan" : "JPPHB";
+        }
+        final String finalDept = selectedDept;
+
+        if (createDialog != null) {
+            createDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+        }
+
         String reportId = db.collection(COLLECTION_REPORTS).document().getId();
         StorageReference imageRef = storage.getReference().child("hazardReports/" + reportId + "/before.jpg");
         imageRef.putFile(selectedBeforePhoto).continueWithTask(task -> {
             if (!task.isSuccessful() && task.getException() != null) throw task.getException();
             return imageRef.getDownloadUrl();
         }).addOnSuccessListener(downloadUri -> {
+            if (!isAdded()) return;
+
             Map<String, Object> report = new HashMap<>();
             report.put("reporterId", uid);
             report.put("reporterName", session().getUserName());
             report.put("photoUrl", downloadUri.toString());
             report.put("locationName", location);
             report.put("description", description);
-            report.put("hazardCategory", categorySpinner.getSelectedItem().toString());
-            report.put("aiSuggestedCategory", categorySpinner.getSelectedItem().toString());
-            report.put("severity", severitySpinner.getSelectedItem().toString());
-            report.put("assignedDepartment", departmentSpinner.getSelectedItem().toString());
-            report.put("status", "Open");
+            report.put("hazardCategory", selectedCategory);
+            report.put("aiSuggestedCategory", lastAiSuggestion.isEmpty() ? "Manual" : lastAiSuggestion);
+            report.put("severity", selectedSeverity);
+            report.put("isEscalated", isEscalated);
+            report.put("assignedDepartment", finalDept);
+            report.put("status", isEscalated ? "Escalated" : "Open");
             report.put("claimedBy", "");
             report.put("createdAt", Timestamp.now());
             report.put("updatedAt", Timestamp.now());
@@ -346,40 +435,61 @@ public class EcoWatchFragment extends Fragment {
                 report.put("latitude", lastLocation.getLatitude());
                 report.put("longitude", lastLocation.getLongitude());
             }
+
             db.collection(COLLECTION_REPORTS).document(reportId).set(report)
                     .addOnSuccessListener(unused -> {
-                        createDialog.dismiss();
-                        showToast("Report submitted successfully.");
+                        if (!isAdded()) return;
+                        if (createDialog != null && createDialog.isShowing()) {
+                            createDialog.dismiss();
+                        }
+                        showToast(isEscalated
+                                ? "Severe hazard flagged and routed to " + finalDept + "."
+                                : "Report submitted successfully.");
                         loadReports();
                     })
                     .addOnFailureListener(error -> {
-                        createDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                        if (!isAdded()) return;
+                        if (createDialog != null && createDialog.isShowing()) {
+                            createDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                        }
                         showToast("Could not save report: " + error.getLocalizedMessage());
                     });
         }).addOnFailureListener(error -> {
-            createDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+            if (!isAdded()) return;
+            if (createDialog != null && createDialog.isShowing()) {
+                createDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+            }
             showToast("Could not upload photo: " + error.getLocalizedMessage());
         });
     }
 
     private void suggestHazardCategory(Uri photoUri) {
+        if (!isAdded()) return;
         try {
             InputImage image = InputImage.fromFilePath(requireContext(), photoUri);
-            ImageLabeler labeler = com.google.mlkit.vision.label.ImageLabeling.getClient(
-                    ImageLabelerOptions.DEFAULT_OPTIONS);
-            labeler.process(image).addOnSuccessListener(labels -> {
-                String suggestion = categoryFromLabels(labels);
-                if (activeCategorySpinner != null) {
-                    String[] categories = {"Overflowing bin", "Clogged drain", "Water leakage", "Fallen tree", "Other"};
-                    for (int i = 0; i < categories.length; i++) {
-                        if (categories[i].equals(suggestion)) {
-                            activeCategorySpinner.setSelection(i);
-                            break;
+            ImageLabeler labeler = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS);
+            labeler.process(image)
+                    .addOnSuccessListener(labels -> {
+                        if (!isAdded()) return;
+                        String suggestion = categoryFromLabels(labels);
+                        lastAiSuggestion = suggestion;
+                        if (activeCategorySpinner != null) {
+                            String[] categories = {
+                                    "Overflowing bin", "Clogged drain", "Water leakage", "Fallen tree", "Other"
+                            };
+                            for (int i = 0; i < categories.length; i++) {
+                                if (categories[i].equals(suggestion)) {
+                                    activeCategorySpinner.setSelection(i);
+                                    break;
+                                }
+                            }
                         }
-                    }
-                }
-                showToast("AI suggestion: " + suggestion + ". Please review it before submitting.");
-            }).addOnFailureListener(error -> showToast("AI suggestion unavailable; choose manually."))
+                        showToast("AI suggestion: " + suggestion + ". Please review it before submitting.");
+                    })
+                    .addOnFailureListener(error -> {
+                        if (!isAdded()) return;
+                        showToast("AI suggestion unavailable; choose manually.");
+                    })
                     .addOnCompleteListener(task -> labeler.close());
         } catch (Exception error) {
             showToast("AI suggestion unavailable; choose manually.");
@@ -398,24 +508,26 @@ public class EcoWatchFragment extends Fragment {
     }
 
     private boolean containsAny(String value, String... options) {
-        for (String option : options) if (value.contains(option)) return true;
+        for (String option : options) {
+            if (value.contains(option)) return true;
+        }
         return false;
     }
 
     private void claimReport(String reportId) {
-        String uid = session().getUserId();
+        String uid = getCurrentUserId();
         if (uid == null) {
             showToast("Please log in to claim a task.");
             return;
         }
-        com.google.firebase.firestore.DocumentReference reportRef =
-                db.collection(COLLECTION_REPORTS).document(reportId);
+        DocumentReference reportRef = db.collection(COLLECTION_REPORTS).document(reportId);
         db.runTransaction(transaction -> {
                     DocumentSnapshot snapshot = transaction.get(reportRef);
-                    String currentStatus = value(snapshot.getData() == null
-                            ? new HashMap<>() : snapshot.getData(), "status", "Open");
+                    Map<String, Object> existing = snapshot.getData() == null
+                            ? new HashMap<>() : snapshot.getData();
+                    String currentStatus = value(existing, "status", "Open");
                     if (!"Open".equalsIgnoreCase(currentStatus)) {
-                        throw new IllegalStateException("This report has already been claimed or resolved.");
+                        throw new IllegalStateException("This report has already been claimed, escalated, or resolved.");
                     }
                     Map<String, Object> update = new HashMap<>();
                     update.put("claimedBy", uid);
@@ -425,11 +537,15 @@ public class EcoWatchFragment extends Fragment {
                     return null;
                 })
                 .addOnSuccessListener(unused -> {
+                    if (!isAdded()) return;
                     showToast("Task claimed. Upload an after photo when resolved.");
                     loadReports();
                 })
-                .addOnFailureListener(error -> showToast("Could not claim task: " +
-                        (error.getLocalizedMessage() == null ? "It may already be claimed." : error.getLocalizedMessage())));
+                .addOnFailureListener(error -> {
+                    if (!isAdded()) return;
+                    showToast("Could not claim task: " +
+                            (error.getLocalizedMessage() == null ? "It may already be claimed." : error.getLocalizedMessage()));
+                });
     }
 
     private void showResolveDialog(String reportId) {
@@ -438,38 +554,51 @@ public class EcoWatchFragment extends Fragment {
         TextView heading = textView("Submit resolution proof", 20, Color.rgb(27, 94, 32));
         heading.setTypeface(null, android.graphics.Typeface.BOLD);
         form.addView(heading);
+
         ImageView preview = imagePreview();
         activeAfterPreview = preview;
         form.addView(preview);
+
         Button choosePhoto = dialogButton("Choose after photo");
         choosePhoto.setOnClickListener(v -> afterPhotoPicker.launch("image/*"));
         form.addView(choosePhoto);
+
         EditText note = editText("What did you do to resolve it?");
         note.setMinLines(3);
         note.setGravity(Gravity.TOP | Gravity.START);
         form.addView(note);
-        resolveDialog = new AlertDialog.Builder(requireContext()).setView(form)
-                .setNegativeButton("Cancel", null).setPositiveButton("Submit proof", null).create();
+
+        resolveDialog = new AlertDialog.Builder(requireContext())
+                .setView(form)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Submit proof", null)
+                .create();
         resolveDialog.setOnShowListener(dialog -> resolveDialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(v -> submitResolution(reportId, note)));
-        resolveDialog.setOnDismissListener(dialog -> activeAfterPreview = null);
+        resolveDialog.setOnDismissListener(dialog -> {
+            activeAfterPreview = null;
+            resolveDialog = null;
+        });
         resolveDialog.show();
     }
 
     private void submitResolution(String reportId, EditText note) {
-        String uid = session().getUserId();
+        String uid = getCurrentUserId();
         if (uid == null || selectedAfterPhoto == null || note.getText().toString().trim().isEmpty()) {
             showToast("Please provide an after photo and resolution note.");
             return;
         }
-        resolveDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+        if (resolveDialog != null) {
+            resolveDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+        }
+
         StorageReference imageRef = storage.getReference().child("hazardReports/" + reportId + "/after.jpg");
         imageRef.putFile(selectedAfterPhoto).continueWithTask(task -> {
             if (!task.isSuccessful() && task.getException() != null) throw task.getException();
             return imageRef.getDownloadUrl();
         }).addOnSuccessListener(downloadUri -> {
-            com.google.firebase.firestore.DocumentReference reportRef =
-                    db.collection(COLLECTION_REPORTS).document(reportId);
+            if (!isAdded()) return;
+            DocumentReference reportRef = db.collection(COLLECTION_REPORTS).document(reportId);
             db.runTransaction(transaction -> {
                         DocumentSnapshot snapshot = transaction.get(reportRef);
                         Map<String, Object> existing = snapshot.getData() == null
@@ -491,24 +620,32 @@ public class EcoWatchFragment extends Fragment {
                         return true;
                     })
                     .addOnSuccessListener(unused -> {
+                        if (!isAdded()) return;
                         awardResolutionPointsOnce(reportId, uid);
-                        resolveDialog.dismiss();
-                        showToast("Resolution submitted. You earned 20 EcoPoints.");
+                        if (resolveDialog != null && resolveDialog.isShowing()) {
+                            resolveDialog.dismiss();
+                        }
+                        showToast("Resolution submitted. You earned " + RESOLUTION_POINTS_REWARD + " EcoPoints.");
                         loadReports();
                     })
                     .addOnFailureListener(error -> {
-                        resolveDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                        if (!isAdded()) return;
+                        if (resolveDialog != null && resolveDialog.isShowing()) {
+                            resolveDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                        }
                         showToast("Could not update report: " + error.getLocalizedMessage());
                     });
         }).addOnFailureListener(error -> {
-            resolveDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+            if (!isAdded()) return;
+            if (resolveDialog != null && resolveDialog.isShowing()) {
+                resolveDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+            }
             showToast("Could not upload proof: " + error.getLocalizedMessage());
         });
     }
 
     private void awardResolutionPointsOnce(String reportId, String uid) {
-        com.google.firebase.firestore.DocumentReference reportRef =
-                db.collection(COLLECTION_REPORTS).document(reportId);
+        DocumentReference reportRef = db.collection(COLLECTION_REPORTS).document(reportId);
         db.runTransaction(transaction -> {
                     DocumentSnapshot snapshot = transaction.get(reportRef);
                     Map<String, Object> data = snapshot.getData() == null
@@ -519,7 +656,8 @@ public class EcoWatchFragment extends Fragment {
                 })
                 .addOnSuccessListener(shouldAward -> {
                     if (Boolean.TRUE.equals(shouldAward)) {
-                        EcoPointManager.awardPoints(uid, 20, "EcoWatch", "Resolved an environmental report");
+                        EcoPointManager.awardPoints(uid, RESOLUTION_POINTS_REWARD,
+                                "EcoWatch", "Resolved an environmental report");
                     }
                 });
     }
@@ -598,6 +736,7 @@ public class EcoWatchFragment extends Fragment {
 
     private int statusColor(String status) {
         if ("Resolved".equalsIgnoreCase(status)) return Color.rgb(46, 125, 50);
+        if ("Escalated".equalsIgnoreCase(status)) return Color.rgb(198, 40, 40);
         if ("Claimed".equalsIgnoreCase(status)) return Color.rgb(180, 83, 9);
         return Color.rgb(70, 85, 75);
     }
@@ -611,7 +750,9 @@ public class EcoWatchFragment extends Fragment {
         if (raw instanceof Timestamp) {
             return DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format(((Timestamp) raw).toDate());
         }
-        if (raw instanceof Date) return DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format((Date) raw);
+        if (raw instanceof Date) {
+            return DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format((Date) raw);
+        }
         return "Recently";
     }
 
