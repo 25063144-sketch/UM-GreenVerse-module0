@@ -2,6 +2,7 @@ package com.um.greenverse.module2_ecowatch;
 
 import android.Manifest;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -28,6 +29,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
@@ -49,6 +51,8 @@ import com.um.greenverse.core.EcoPointManager;
 import com.um.greenverse.core.SessionManager;
 
 import java.text.DateFormat;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -81,6 +85,9 @@ public class EcoWatchFragment extends Fragment {
     private Spinner activeCategorySpinner;
     private AlertDialog createDialog;
     private AlertDialog resolveDialog;
+    private Uri pendingBeforeCameraUri;
+    private Uri pendingAfterCameraUri;
+    private Boolean pendingCameraBefore;
 
     private final ActivityResultLauncher<String> locationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -106,6 +113,37 @@ public class EcoWatchFragment extends Fragment {
                 if (uri != null) {
                     selectedAfterPhoto = uri;
                     if (activeAfterPreview != null) activeAfterPreview.setImageURI(uri);
+                }
+            });
+
+    private final ActivityResultLauncher<Uri> beforeCameraCapture =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
+                if (Boolean.TRUE.equals(success) && pendingBeforeCameraUri != null) {
+                    selectedBeforePhoto = pendingBeforeCameraUri;
+                    if (activeBeforePreview != null) activeBeforePreview.setImageURI(selectedBeforePhoto);
+                    suggestHazardCategory(selectedBeforePhoto);
+                }
+                pendingBeforeCameraUri = null;
+            });
+
+    private final ActivityResultLauncher<Uri> afterCameraCapture =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
+                if (Boolean.TRUE.equals(success) && pendingAfterCameraUri != null) {
+                    selectedAfterPhoto = pendingAfterCameraUri;
+                    if (activeAfterPreview != null) activeAfterPreview.setImageURI(selectedAfterPhoto);
+                }
+                pendingAfterCameraUri = null;
+            });
+
+    private final ActivityResultLauncher<String> cameraPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (Boolean.TRUE.equals(granted) && pendingCameraBefore != null) {
+                    boolean before = pendingCameraBefore;
+                    pendingCameraBefore = null;
+                    launchCamera(before);
+                } else {
+                    pendingCameraBefore = null;
+                    showToast("Camera permission is required to take a photo.");
                 }
             });
 
@@ -325,6 +363,9 @@ public class EcoWatchFragment extends Fragment {
         Button choosePhoto = dialogButton("Choose hazard photo");
         choosePhoto.setOnClickListener(v -> beforePhotoPicker.launch("image/*"));
         form.addView(choosePhoto);
+        Button takePhoto = dialogButton("Take hazard photo with camera");
+        takePhoto.setOnClickListener(v -> requestCameraCapture(true));
+        form.addView(takePhoto);
 
         Spinner categorySpinner = spinner(new String[]{
                 "Overflowing bin", "Clogged drain", "Water leakage", "Fallen tree", "Other"
@@ -562,6 +603,9 @@ public class EcoWatchFragment extends Fragment {
         Button choosePhoto = dialogButton("Choose after photo");
         choosePhoto.setOnClickListener(v -> afterPhotoPicker.launch("image/*"));
         form.addView(choosePhoto);
+        Button takePhoto = dialogButton("Take after photo with camera");
+        takePhoto.setOnClickListener(v -> requestCameraCapture(false));
+        form.addView(takePhoto);
 
         EditText note = editText("What did you do to resolve it?");
         note.setMinLines(3);
@@ -642,6 +686,43 @@ public class EcoWatchFragment extends Fragment {
             }
             showToast("Could not upload proof: " + error.getLocalizedMessage());
         });
+    }
+
+    private void requestCameraCapture(boolean beforePhoto) {
+        if (!isAdded()) return;
+        pendingCameraBefore = beforePhoto;
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            pendingCameraBefore = null;
+            launchCamera(beforePhoto);
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    private void launchCamera(boolean beforePhoto) {
+        Uri outputUri = createCameraUri();
+        if (outputUri == null) {
+            showToast("Unable to prepare a camera photo.");
+            return;
+        }
+        if (beforePhoto) {
+            pendingBeforeCameraUri = outputUri;
+            beforeCameraCapture.launch(outputUri);
+        } else {
+            pendingAfterCameraUri = outputUri;
+            afterCameraCapture.launch(outputUri);
+        }
+    }
+
+    private Uri createCameraUri() {
+        try {
+            File photoFile = File.createTempFile("eco_watch_", ".jpg", requireContext().getCacheDir());
+            return FileProvider.getUriForFile(requireContext(),
+                    requireContext().getPackageName() + ".fileprovider", photoFile);
+        } catch (IOException | IllegalArgumentException error) {
+            return null;
+        }
     }
 
     private void awardResolutionPointsOnce(String reportId, String uid) {
