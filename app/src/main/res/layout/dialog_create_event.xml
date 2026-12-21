@@ -13,7 +13,7 @@
             android:id="@+id/tv_dialog_event_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Create Sustainability Event"
+            android:text="Upload Sustainability Activity"
             android:textColor="@color/greenverse_green_dark"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -23,7 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="Event title"
+            android:hint="Activity title"
             android:inputType="textCapWords" />
 
         <EditText
@@ -43,13 +43,22 @@
             android:inputType="textCapWords" />
 
         <EditText
-            android:id="@+id/et_event_date"
+            android:id="@+id/et_event_start_date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:clickable="true"
             android:focusable="false"
-            android:hint="Date &amp; time (tap to select)" />
+            android:hint="Start date &amp; time (tap to select)" />
+
+        <EditText
+            android:id="@+id/et_event_end_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:clickable="true"
+            android:focusable="false"
+            android:hint="End date &amp; time (tap to select)" />
 
         <EditText
             android:id="@+id/et_event_venue"
@@ -64,15 +73,24 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:hint="Capacity (max participants)"
+            android:hint="Maximum participants"
             android:inputType="number" />
+
+        <EditText
+            android:id="@+id/et_event_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="Activity description"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLines="3" />
 
         <EditText
             android:id="@+id/et_event_objective"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:hint="Event objective"
+            android:hint="Activity objectives"
             android:inputType="textCapSentences|textMultiLine"
             android:maxLines="3" />
 
@@ -90,7 +108,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:backgroundTint="@color/greenverse_green"
-            android:text="Publish Event"
+            android:text="Upload &amp; Publish Activity"
             android:textAllCaps="false"
             android:textColor="#FFFFFF" />
 
