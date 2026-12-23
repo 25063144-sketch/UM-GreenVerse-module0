@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@color/greenverse_surface"
     android:fillViewport="true"
-    tools:context=".module0_auth.ProfileFragment">
+    tools:context=".module0_auth.LoginFragment">
 
     <LinearLayout
         android:layout_width="match_parent"

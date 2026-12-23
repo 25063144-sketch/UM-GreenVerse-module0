@@ -6,7 +6,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.um.greenverse.module0_auth.ProfileFragment;
+import com.um.greenverse.module0_auth.LoginFragment;
 import com.um.greenverse.module1_explore.ExploreFragment;
 import com.um.greenverse.module2_ecowatch.EcoWatchFragment;
 import com.um.greenverse.module3_ecoconnect.EcoConnectFragment;
@@ -24,7 +24,7 @@ public class MainActivity extends AppCompatActivity {
 
         if(savedInstanceState == null) {
             loadFragment(new SessionManager(this).isLoggedIn()
-                    ? new ExploreFragment() : new ProfileFragment());
+                    ? new ExploreFragment() : new LoginFragment());
         }
 
         bottomNavigationView.setOnItemSelectedListener(item -> {
@@ -40,7 +40,7 @@ public class MainActivity extends AppCompatActivity {
             } else if (id == R.id.nav_ecorank) {
                 selectedFragment = new EcoRankFragment();
             } else if (id == R.id.nav_profile) {
-                selectedFragment = new ProfileFragment();
+                selectedFragment = new LoginFragment();
             }
 
             if(selectedFragment != null) {
